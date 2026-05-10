@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="1日のスマホ使用時間から、人生で何日スマホを見続けるか計算。年間・10年・生涯で何日損するか可視化する無料ツール。">
+<meta property="og:title" content="スマホ見すぎ 人生損失計算機｜あなたは人生で何日スマホを見続ける？">
+<meta property="og:description" content="計算したら人生で〇〇日スマホを見続ける計算だった😇">
+<meta property="og:type" content="website">
+<title>スマホ見すぎ 人生損失計算機｜年間○日・10年で○ヶ月の衝撃</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #14141a;
+  --card: #1a1a22;
+  --card-hover: #22222c;
+  --card-border: #2a2a35;
+  --amber: #f59e0b;
+  --amber-light: #fbbf24;
+  --amber-dark: #b45309;
+  --gold: #ffd54a;
+  --gold-dark: #c8a02d;
+  --text: #f0f0f0;
+  --text-dim: #a0a0a8;
+  --muted: #6a6a72;
+  --green: #4ade80;
+  --yellow: #facc15;
+  --orange: #fb923c;
+  --red: #ef4444;
+  --purple: #a855f7;
+  --cyan: #22d3ee;
+  --lime: #84cc16;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: radial-gradient(ellipse at top, #2a1a05 0%, var(--bg) 60%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  padding: 16px;
+  padding-bottom: 80px;
+  position: relative;
+  transition: background 1.2s ease;
+}
+
+/* Mood-based body backgrounds (heavier for more usage) */
+body.mood-light  { background: radial-gradient(ellipse at top, #1a1a05 0%, var(--bg) 60%) fixed; }
+body.mood-normal { background: radial-gradient(ellipse at top, #2a1a05 0%, var(--bg) 60%) fixed; }
+body.mood-heavy  { background: radial-gradient(ellipse at top, #2a0a05 0%, #050505 60%) fixed; }
+body.mood-crit {
+  background: radial-gradient(ellipse at top, #2a0505 0%, #050505 60%) fixed;
+  animation: subtleShake 6s ease-in-out infinite;
+}
+
+@keyframes subtleShake {
+  0%, 100% { transform: translate(0); }
+  50% { transform: translate(0.5px, -0.5px); }
+  25%, 75% { transform: translate(-0.5px, 0.5px); }
+}
+
+.container {
+  max-width: 580px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 32px 8px 24px;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--amber) 0%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+header .subtitle {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+/* Card */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.card h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card h2 .step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+  color: white;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+label.field { display: block; margin-bottom: 14px; }
+label.field:last-child { margin-bottom: 0; }
+label.field .lbl {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+input[type="number"], input[type="text"] {
+  width: 100%;
+  padding: 13px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1rem;
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245,158,11,0.18);
+}
+
+input::placeholder { color: var(--muted); }
+
+/* Quick hour buttons (large, tappable) */
+.quick-hours {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.quick-hour-btn {
+  padding: 12px 0;
+  background: var(--bg2);
+  border: 2px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.quick-hour-btn:hover { border-color: var(--amber); background: var(--card-hover); }
+
+.quick-hour-btn.active {
+  background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+  border-color: var(--amber);
+  color: white;
+  box-shadow: 0 2px 8px rgba(245,158,11,0.3);
+}
+
+.tip-line {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 6px;
+  padding: 8px;
+  background: rgba(245,158,11,0.08);
+  border-radius: 6px;
+}
+
+/* Two col input */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Wage tag row */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tag-btn {
+  padding: 8px 12px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tag-btn.active {
+  background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+  border-color: var(--amber);
+  color: white;
+}
+
+.custom-wage-wrap { display: none; margin-top: 6px; }
+.custom-wage-wrap.show { display: block; }
+
+/* Usage breakdown sliders */
+.usage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.usage-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 60px;
+  gap: 10px;
+  align-items: center;
+}
+
+.usage-row .usage-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.usage-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg2);
+  outline: none;
+}
+
+.usage-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--amber);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(245,158,11,0.4);
+}
+
+.usage-row input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--amber);
+  cursor: pointer;
+  border: none;
+}
+
+.usage-row .usage-pct {
+  text-align: right;
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--amber-light);
+  font-feature-settings: "tnum";
+}
+
+.usage-total {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--bg2);
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.usage-total .total-val { font-weight: 900; color: var(--gold); font-feature-settings: "tnum"; }
+
+/* Main display */
+.main-display {
+  background: linear-gradient(135deg, #2a1a05 0%, #1a0a05 100%);
+  border: 2px solid var(--amber);
+  border-radius: 14px;
+  padding: 32px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 32px rgba(245,158,11,0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.main-display::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 50%);
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.6; }
+}
+
+.main-display .label-line {
+  font-size: 1rem;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.main-display .label-line strong { color: var(--amber-light); font-weight: 900; }
+
+.main-display .main-num {
+  font-size: clamp(2.6rem, 13vw, 4.4rem);
+  font-weight: 900;
+  color: var(--amber-light);
+  text-shadow: 0 0 24px rgba(245,158,11,0.5);
+  letter-spacing: -0.02em;
+  position: relative;
+  font-feature-settings: "tnum";
+  line-height: 1;
+}
+
+.main-display .main-unit {
+  font-size: 1.3rem;
+  color: var(--text);
+  margin-top: 6px;
+  font-weight: 900;
+  position: relative;
+}
+
+.main-display .sub-line {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-top: 10px;
+  position: relative;
+}
+
+/* Dependency score */
+.dep-score {
+  background: var(--card);
+  border-left: 5px solid var(--amber);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+.dep-score.safe   { border-left-color: var(--green); color: var(--green); }
+.dep-score.normal { border-left-color: var(--yellow); color: var(--yellow); }
+.dep-score.warn   { border-left-color: var(--orange); color: var(--orange); }
+.dep-score.danger { border-left-color: var(--orange); color: var(--orange); }
+.dep-score.crit   { border-left-color: var(--red); color: var(--red); }
+.dep-score.dead   { border-left-color: var(--red); color: var(--red); text-shadow: 0 0 12px rgba(239,68,68,0.4); }
+
+/* Time scale cards */
+.scale-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.scale-item {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.scale-item .scale-period {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+
+.scale-item .scale-detail {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.scale-item .scale-num {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--amber-light);
+  font-feature-settings: "tnum";
+  white-space: nowrap;
+}
+
+.scale-item.lifetime {
+  background: linear-gradient(135deg, #2a1a05 0%, #1a0a05 100%);
+  border: 2px solid var(--amber);
+}
+
+.scale-item.lifetime .scale-num {
+  font-size: 1.7rem;
+  color: var(--gold);
+}
+
+/* Section title */
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 16px 0 12px;
+}
+
+/* Conv grid */
+.conv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.conv-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.conv-card .icon { font-size: 1.6rem; line-height: 1; margin-bottom: 4px; display: block; }
+.conv-card .lbl { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 4px; }
+.conv-card .qty {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--amber-light);
+  font-feature-settings: "tnum";
+}
+.conv-card .qty-unit {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-left: 2px;
+}
+.conv-card .detail { font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+
+.conv-card.money {
+  background: linear-gradient(135deg, #1a1a0a 0%, #0a0a05 100%);
+  border-color: var(--gold);
+}
+.conv-card.money .qty { color: var(--gold); }
+
+/* Donut chart */
+.donut-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.donut {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  position: relative;
+  background: conic-gradient(var(--card-border) 0deg 360deg);
+  transition: background 0.6s ease;
+}
+
+.donut::after {
+  content: '';
+  position: absolute;
+  inset: 36px;
+  background: var(--card);
+  border-radius: 50%;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 2;
+}
+
+.donut-center .center-num {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--amber-light);
+  font-feature-settings: "tnum";
+  line-height: 1;
+}
+
+.donut-center .center-unit {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.donut-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 14px;
+  width: 100%;
+}
+
+.donut-legend .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+.donut-legend .legend-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.donut-legend .legend-name { flex: 1; color: var(--text); }
+.donut-legend .legend-time { color: var(--text-dim); font-feature-settings: "tnum"; }
+
+/* Reducer toggles */
+.reducer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reducer-btn {
+  background: var(--bg2);
+  border: 2px solid var(--card-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+  text-align: left;
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.15s;
+}
+
+.reducer-btn:hover { border-color: var(--amber); }
+
+.reducer-btn.active {
+  border-color: var(--amber);
+  background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(245,158,11,0.06));
+}
+
+.reducer-btn .icon { font-size: 1.4rem; line-height: 1; }
+.reducer-btn .label-text { font-size: 0.88rem; font-weight: 700; }
+.reducer-btn .label-text small {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  font-weight: 400;
+  margin-top: 2px;
+}
+.reducer-btn .delta {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--amber-light);
+  font-feature-settings: "tnum";
+  white-space: nowrap;
+}
+
+.reducer-summary {
+  background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05));
+  border: 2px solid var(--amber);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+  text-align: center;
+  display: none;
+}
+
+.reducer-summary.show { display: block; }
+
+.reducer-summary .label { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 4px; }
+.reducer-summary .delta-num {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--amber-light);
+  font-feature-settings: "tnum";
+}
+
+/* Today card */
+.today-card {
+  background: linear-gradient(135deg, #1a1a05 0%, #0a0a05 100%);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.today-card h3 {
+  font-size: 0.95rem;
+  color: var(--gold);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.today-card .countdown-num {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--amber-light);
+  font-feature-settings: "tnum";
+  text-shadow: 0 0 12px rgba(245,158,11,0.3);
+}
+
+.today-card .sub-msg {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+/* Sister tool link */
+.sister-link {
+  background: var(--card);
+  border: 1px dashed var(--purple);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 14px;
+  text-decoration: none;
+  color: var(--purple);
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.sister-link:hover { background: var(--card-hover); }
+
+/* Share */
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.share-btn {
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.share-btn:active { transform: scale(0.98); }
+.share-btn.copy { border-color: var(--gold); color: var(--gold); }
+.share-btn.x { background: #000; border-color: #fff; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--gold);
+  color: #1a1a1a;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* Footer */
+footer {
+  margin-top: 32px;
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+footer .quote {
+  font-size: 0.88rem;
+  color: var(--amber-light);
+  font-style: italic;
+  margin-bottom: 12px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+}
+
+footer .disclaimer {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 12px;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>📱 スマホ見すぎ<br>人生損失計算機</h1>
+    <p class="subtitle">あなたは人生で何日スマホを見続ける？</p>
+  </header>
+
+  <!-- Step 1: Daily smartphone time -->
+  <div class="card">
+    <h2><span class="step-num">1</span>1日のスマホ使用時間</h2>
+    <div class="quick-hours" id="quickHours">
+      <button type="button" class="quick-hour-btn" data-h="1">1h</button>
+      <button type="button" class="quick-hour-btn active" data-h="2">2h</button>
+      <button type="button" class="quick-hour-btn" data-h="3">3h</button>
+      <button type="button" class="quick-hour-btn" data-h="4">4h</button>
+      <button type="button" class="quick-hour-btn" data-h="5">5h</button>
+      <button type="button" class="quick-hour-btn" data-h="6">6h+</button>
+    </div>
+    <label class="field">
+      <span class="lbl">📊 細かく入力（時間・小数点OK）</span>
+      <input type="number" id="dailyHours" value="2" min="0" max="24" step="0.1" inputmode="decimal">
+    </label>
+    <div class="tip-line">💡 iPhone「設定 → スクリーンタイム」、Android「Digital Wellbeing」の数字をそのまま入れてOK</div>
+  </div>
+
+  <!-- Step 2: Optional info -->
+  <div class="card">
+    <h2><span class="step-num">2</span>オプション情報</h2>
+
+    <div class="two-col">
+      <label class="field">
+        <span class="lbl">現在の年齢</span>
+        <input type="number" id="age" value="20" min="0" max="120" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span class="lbl">何歳まで使う？</span>
+        <input type="number" id="endAge" value="70" min="1" max="150" inputmode="numeric">
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="lbl">💴 時給（機会損失の金額換算用）</span>
+      <div class="tag-row" id="wageTags">
+        <button type="button" class="tag-btn active" data-w="1100">¥1,100</button>
+        <button type="button" class="tag-btn" data-w="1500">¥1,500</button>
+        <button type="button" class="tag-btn" data-w="2000">¥2,000</button>
+        <button type="button" class="tag-btn" data-w="3000">¥3,000</button>
+        <button type="button" class="tag-btn" data-w="custom">✏️ カスタム</button>
+      </div>
+      <div class="custom-wage-wrap" id="customWageWrap">
+        <input type="number" id="customWage" placeholder="例: 1800" min="100" max="100000" inputmode="numeric">
+      </div>
+    </label>
+  </div>
+
+  <!-- Step 3: Usage breakdown -->
+  <div class="card">
+    <h2><span class="step-num">3</span>スマホ用途の内訳（任意）</h2>
+    <div class="usage-list" id="usageList">
+      <div class="usage-row">
+        <div class="usage-label">📱 SNS</div>
+        <input type="range" data-key="sns" min="0" max="100" value="40">
+        <div class="usage-pct" data-key="sns-pct">40%</div>
+      </div>
+      <div class="usage-row">
+        <div class="usage-label">📺 動画視聴</div>
+        <input type="range" data-key="video" min="0" max="100" value="30">
+        <div class="usage-pct" data-key="video-pct">30%</div>
+      </div>
+      <div class="usage-row">
+        <div class="usage-label">🎮 ゲーム</div>
+        <input type="range" data-key="game" min="0" max="100" value="10">
+        <div class="usage-pct" data-key="game-pct">10%</div>
+      </div>
+      <div class="usage-row">
+        <div class="usage-label">💬 メッセージ</div>
+        <input type="range" data-key="msg" min="0" max="100" value="10">
+        <div class="usage-pct" data-key="msg-pct">10%</div>
+      </div>
+      <div class="usage-row">
+        <div class="usage-label">📰 その他</div>
+        <input type="range" data-key="other" min="0" max="100" value="10">
+        <div class="usage-pct" data-key="other-pct">10%</div>
+      </div>
+    </div>
+    <div class="usage-total">
+      <span style="color:var(--text-dim);">合計（自動正規化）:</span>
+      <span class="total-val" id="usageTotal">100%</span>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div id="output"></div>
+
+  <!-- Sister tool -->
+  <a href="../jinsei_jiyu_jikan/index.html" class="sister-link">
+    ⏳ 姉妹ツール: 人生の残り自由時間 可視化ショックツール もチェック →
+  </a>
+
+  <!-- Share -->
+  <div class="share-row">
+    <button class="share-btn copy" id="copyBtn">📋 結果コピー</button>
+    <button class="share-btn x" id="xBtn">𝕏 でシェア</button>
+  </div>
+
+  <footer>
+    <div class="quote">
+      スマホ使用をやめることが目的ではありません。<br>
+      自分の時間の使い方を「知る」ことが目的です。
+    </div>
+    <div class="disclaimer">
+      ※ 日本人の平均スマホ使用時間は1日約4〜5時間（参考値・各種調査平均）<br>
+      ※ 数値は概算で、実際の使用パターンや人生イベントにより変動します。<br>
+      ※ このツールは啓発・気づき目的のシミュレーションです。
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+'use strict';
+
+// Constants
+const ACTIVITIES = [
+  { icon: '📚', label: '本を読む',     detail: '1冊6時間',         per: 6,    unit: '冊' },
+  { icon: '🏃', label: 'ジムに通う',   detail: '1回1時間',         per: 1,    unit: '回' },
+  { icon: '🍳', label: '料理を作る',   detail: '1回30分',          per: 0.5,  unit: '品' },
+  { icon: '✈️', label: '海外旅行',     detail: '準備込100時間',    per: 100,  unit: '回' },
+  { icon: '💪', label: '筋トレ',       detail: '1回1時間',         per: 1,    unit: '回' },
+  { icon: '🎸', label: '楽器マスター', detail: '1万時間で習得',    per: 10000, unit: '%', isPct: true },
+];
+
+const REDUCERS = [
+  { key: 'sns',   icon: '📱', label: 'SNSを1日30分減らしたら',          hours: 0.5, note: '' },
+  { key: 'video', icon: '📺', label: '動画を1日30分減らしたら',         hours: 0.5, note: '' },
+  { key: 'night', icon: '🌙', label: '寝る前のスマホをやめたら',         hours: 0.5, note: '※睡眠の質も上がる' },
+  { key: 'meal',  icon: '🍽️', label: '食事中のスマホをやめたら',         hours: 0.5, note: '※食事も美味しくなる' },
+];
+
+const DEPENDENCY = [
+  { max: 1,   level: 'safe',   text: '✅ 健全。スマホとの距離感が絶妙' },
+  { max: 2,   level: 'normal', text: '😌 普通。日本人平均くらい' },
+  { max: 3,   level: 'warn',   text: '🤔 やや多め。意識してみよう' },
+  { max: 4,   level: 'danger', text: '😅 使いすぎゾーン。1日の1/6がスマホ' },
+  { max: 5,   level: 'crit',   text: '😱 重症。起きてる時間の1/3がスマホです' },
+  { max: Infinity, level: 'dead', text: '💀 スマホが人生のメインコンテンツになっています' },
+];
+
+const USAGE_COLORS = {
+  sns:   '#f59e0b',
+  video: '#fb923c',
+  game:  '#a855f7',
+  msg:   '#22d3ee',
+  other: '#84cc16',
+};
+
+const USAGE_NAMES = {
+  sns: '📱 SNS',
+  video: '📺 動画',
+  game: '🎮 ゲーム',
+  msg: '💬 メッセージ',
+  other: '📰 その他',
+};
+
+const $ = id => document.getElementById(id);
+
+// State
+const state = {
+  dailyHours: 2,
+  age: 20,
+  endAge: 70,
+  wage: 1100,
+  usage: { sns: 40, video: 30, game: 10, msg: 10, other: 10 },
+  reducers: new Set(),
+};
+
+// ===== Update / Render =====
+function setMood(hours) {
+  document.body.classList.remove('mood-light', 'mood-normal', 'mood-heavy', 'mood-crit');
+  if (hours <= 1.5) document.body.classList.add('mood-light');
+  else if (hours <= 3.5) document.body.classList.add('mood-normal');
+  else if (hours <= 5) document.body.classList.add('mood-heavy');
+  else document.body.classList.add('mood-crit');
+}
+
+function getDependency(hours) {
+  return DEPENDENCY.find(d => hours <= d.max);
+}
+
+function getReducerBonus() {
+  let bonus = 0;
+  REDUCERS.forEach(r => { if (state.reducers.has(r.key)) bonus += r.hours; });
+  return bonus;
+}
+
+function updateAll() {
+  const baseHours = state.dailyHours;
+  const reducedDaily = Math.max(0, baseHours - getReducerBonus());
+  const yearsLeft = Math.max(0, state.endAge - state.age);
+
+  // Time scales (with reducer applied)
+  const annualHours = reducedDaily * 365;
+  const annualDays = annualHours / 24;
+  const lifetimeHours = annualHours * yearsLeft;
+  const lifetimeDays = lifetimeHours / 24;
+  const lifetimeMonths = lifetimeDays / 30;
+  const lifetimeYears = lifetimeDays / 365;
+
+  // Money loss
+  const moneyLoss = lifetimeHours * state.wage;
+
+  setMood(baseHours);
+  renderOutput({
+    base: baseHours,
+    reduced: reducedDaily,
+    annualHours, annualDays,
+    lifetimeHours, lifetimeDays, lifetimeMonths, lifetimeYears,
+    yearsLeft, moneyLoss,
+  });
+}
+
+function renderOutput(d) {
+  const out = $('output');
+  out.innerHTML = '';
+
+  // ===== Main display =====
+  const monthsTxt = d.lifetimeMonths >= 12
+    ? (d.lifetimeYears.toFixed(1) + '年')
+    : (Math.floor(d.lifetimeMonths) + 'ヶ月');
+
+  out.insertAdjacentHTML('beforeend', `
+    <div class="main-display">
+      <div class="label-line">あなたは人生で<br>スマホを<strong>${monthsTxt}</strong>見続ける計算です</div>
+      <div class="main-num" id="mainNum">0</div>
+      <div class="main-unit">日</div>
+      <div class="sub-line">${d.yearsLeft}年間 × 1日${d.reduced.toFixed(1)}時間 で計算</div>
+    </div>
+  `);
+
+  // ===== Dependency score =====
+  const dep = getDependency(d.base);
+  out.insertAdjacentHTML('beforeend', `
+    <div class="dep-score ${dep.level}">${dep.text}</div>
+  `);
+
+  // ===== Time scale list =====
+  const dailyHours = d.reduced;
+  const weeklyHours = dailyHours * 7;
+  const monthlyHours = dailyHours * 30;
+  const dramaPerWeek = (weeklyHours / 0.75).toFixed(0);  // 45min drama
+  const sleepDaysPerMonth = (monthlyHours / 8).toFixed(1);
+
+  let scaleHTML = `
+    <div class="section-title">📊 時間スケール別</div>
+    <div class="scale-list">
+      <div class="scale-item">
+        <div><div class="scale-period">1日</div></div>
+        <div><div>画面の前にいる時間</div></div>
+        <div><span class="scale-num">${dailyHours.toFixed(1)}h</span></div>
+      </div>
+      <div class="scale-item">
+        <div><div class="scale-period">1週間</div></div>
+        <div><div>${weeklyHours.toFixed(0)}時間</div><div class="scale-detail">ドラマ${dramaPerWeek}話分（45分換算）</div></div>
+        <div><span class="scale-num">${weeklyHours.toFixed(0)}h</span></div>
+      </div>
+      <div class="scale-item">
+        <div><div class="scale-period">1ヶ月</div></div>
+        <div><div>${monthlyHours.toFixed(0)}時間</div><div class="scale-detail">睡眠${sleepDaysPerMonth}日分（8時間換算）</div></div>
+        <div><span class="scale-num">${monthlyHours.toFixed(0)}h</span></div>
+      </div>
+      <div class="scale-item">
+        <div><div class="scale-period">1年間</div></div>
+        <div><div>1年のうち <strong>${d.annualDays.toFixed(0)}日</strong> は画面を見ている</div></div>
+        <div><span class="scale-num">${d.annualDays.toFixed(0)}日</span></div>
+      </div>
+      <div class="scale-item">
+        <div><div class="scale-period">10年間</div></div>
+        <div><div>10年で約 <strong>${(d.annualDays * 10 / 30).toFixed(1)}ヶ月分</strong></div></div>
+        <div><span class="scale-num">${(d.annualDays * 10).toFixed(0)}日</span></div>
+      </div>
+      <div class="scale-item lifetime">
+        <div><div class="scale-period">生涯</div></div>
+        <div><div><strong>${state.age}〜${state.endAge}歳</strong>の${d.yearsLeft}年間で</div></div>
+        <div><span class="scale-num">${d.lifetimeYears.toFixed(1)}年</span></div>
+      </div>
+    </div>
+  `;
+  out.insertAdjacentHTML('beforeend', scaleHTML);
+
+  // ===== Conv grid =====
+  let convHTML = '<div class="section-title">⏰ その時間でできたこと</div><div class="conv-grid">';
+  ACTIVITIES.forEach(a => {
+    let qty, qStr;
+    if (a.isPct) {
+      qty = (d.lifetimeHours / a.per) * 100;
+      qStr = qty >= 100 ? Math.floor(qty) + '+' : qty.toFixed(1);
+    } else {
+      qty = d.lifetimeHours / a.per;
+      if (qty >= 10000) qStr = Math.floor(qty).toLocaleString();
+      else if (qty >= 1000) qStr = Math.floor(qty).toLocaleString();
+      else if (qty >= 100) qStr = Math.floor(qty).toLocaleString();
+      else if (qty >= 10) qStr = qty.toFixed(0);
+      else qStr = qty.toFixed(1);
+    }
+    convHTML += `
+      <div class="conv-card">
+        <span class="icon">${a.icon}</span>
+        <div class="lbl">${a.label}</div>
+        <div><span class="qty">${qStr}</span><span class="qty-unit">${a.unit}</span></div>
+        <div class="detail">${a.detail}</div>
+      </div>
+    `;
+  });
+  if (state.wage > 0) {
+    convHTML += `
+      <div class="conv-card money" style="grid-column: 1 / -1;">
+        <span class="icon">💴</span>
+        <div class="lbl">バイトしてたら（時給¥${state.wage.toLocaleString()}換算）</div>
+        <div><span class="qty">¥${Math.floor(d.moneyLoss).toLocaleString()}</span></div>
+        <div class="detail">生涯機会損失</div>
+      </div>
+    `;
+  }
+  convHTML += '</div>';
+  out.insertAdjacentHTML('beforeend', convHTML);
+
+  // ===== Donut chart for usage breakdown =====
+  const total = Object.values(state.usage).reduce((s, v) => s + v, 0);
+  if (total > 0) {
+    let donutGradient = 'conic-gradient(';
+    let cursor = 0;
+    const segments = [];
+    ['sns', 'video', 'game', 'msg', 'other'].forEach(key => {
+      const pct = state.usage[key] / total;
+      const start = cursor;
+      const end = cursor + pct * 360;
+      const color = USAGE_COLORS[key];
+      donutGradient += `${color} ${start}deg ${end}deg, `;
+      segments.push({ key, pct, color });
+      cursor = end;
+    });
+    donutGradient = donutGradient.replace(/, $/, ')');
+
+    let legendHTML = '';
+    segments.forEach(s => {
+      if (s.pct < 0.001) return;
+      const annualForCat = d.annualHours * s.pct;
+      legendHTML += `
+        <div class="legend-item">
+          <span class="legend-dot" style="background:${s.color};"></span>
+          <span class="legend-name">${USAGE_NAMES[s.key]}</span>
+          <span class="legend-time">${(s.pct * 100).toFixed(0)}% / 年${annualForCat.toFixed(0)}h</span>
+        </div>
+      `;
+    });
+
+    out.insertAdjacentHTML('beforeend', `
+      <div class="section-title">🍩 用途別の年間時間</div>
+      <div class="donut-wrap">
+        <div class="donut" style="background:${donutGradient};">
+          <div class="donut-center">
+            <div class="center-num">${d.annualHours.toFixed(0)}h</div>
+            <div class="center-unit">/年</div>
+          </div>
+        </div>
+        <div class="donut-legend">${legendHTML}</div>
+      </div>
+    `);
+  }
+
+  // ===== Reducer toggles =====
+  let redHTML = '<div class="section-title">🔄 もし○○を減らしたら…</div><div class="reducer-list">';
+  REDUCERS.forEach(r => {
+    const annualSave = r.hours * 365;
+    const tenYearSaveDays = (annualSave * 10) / 24;
+    const active = state.reducers.has(r.key);
+    redHTML += `
+      <button type="button" class="reducer-btn ${active ? 'active' : ''}" data-key="${r.key}">
+        <span class="icon">${r.icon}</span>
+        <span class="label-text">${r.label}${r.note ? '<small>' + r.note + '</small>' : ''}</span>
+        <span class="delta">10年で<br>${tenYearSaveDays.toFixed(0)}日節約</span>
+      </button>
+    `;
+  });
+  redHTML += '</div>';
+
+  const totalSave = getReducerBonus();
+  if (totalSave > 0) {
+    const lifetimeSaveDays = (totalSave * 365 * d.yearsLeft) / 24;
+    const lifetimeSaveYears = lifetimeSaveDays / 365;
+    redHTML += `
+      <div class="reducer-summary show">
+        <div class="label">💎 上記の調整で取り戻せる時間:</div>
+        <div class="delta-num">生涯 ${lifetimeSaveDays.toFixed(0)}日（${lifetimeSaveYears.toFixed(1)}年）</div>
+      </div>
+    `;
+  }
+  out.insertAdjacentHTML('beforeend', redHTML);
+
+  // Reducer click handlers
+  document.querySelectorAll('.reducer-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.key;
+      if (state.reducers.has(key)) state.reducers.delete(key);
+      else state.reducers.add(key);
+      updateAll();
+    });
+  });
+
+  // ===== Today's remaining smartphone allowance =====
+  const now = new Date();
+  const nowHour = now.getHours() + now.getMinutes() / 60;
+  // Assume waking from 7am, smartphone budget = dailyHours
+  // Used so far ≈ dailyHours × (hoursAwake / 17)
+  const wakeHour = 7;
+  const sleepHour = 24;
+  const wakingNow = Math.max(0, Math.min(sleepHour - wakeHour, nowHour - wakeHour));
+  const wakingTotal = sleepHour - wakeHour;
+  const usedSoFar = state.dailyHours * (wakingNow / wakingTotal);
+  const remaining = Math.max(0, state.dailyHours - usedSoFar);
+  const remH = Math.floor(remaining);
+  const remM = Math.round((remaining - remH) * 60);
+
+  out.insertAdjacentHTML('beforeend', `
+    <div class="today-card">
+      <h3>🕐 今日の残りスマホ枠（目安）</h3>
+      <div class="countdown-num">あと ${remH}時間 ${remM}分</div>
+      <div class="sub-msg">
+        現在 ${now.getHours()}時${String(now.getMinutes()).padStart(2,'0')}分時点で計算<br>
+        （目標 ${state.dailyHours.toFixed(1)}時間 ÷ 起床時間で按分）
+      </div>
+    </div>
+  `);
+
+  // ===== Animate main number =====
+  animateNumber($('mainNum'), d.lifetimeDays, v => Math.floor(v).toLocaleString());
+
+  // Save for share
+  out.dataset.lifetimeDays = Math.floor(d.lifetimeDays);
+  out.dataset.lifetimeMonths = d.lifetimeMonths.toFixed(1);
+  out.dataset.lifetimeYears = d.lifetimeYears.toFixed(1);
+  out.dataset.annualDays = d.annualDays.toFixed(0);
+  out.dataset.lifetimeHours = Math.floor(d.lifetimeHours);
+  out.dataset.moneyLoss = Math.floor(d.moneyLoss);
+  out.dataset.dailyHours = state.dailyHours;
+}
+
+function animateNumber(el, target, format) {
+  if (!el) return;
+  const duration = 1300;
+  const startTime = performance.now();
+  function tick(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = format(target * eased);
+    if (progress < 1) requestAnimationFrame(tick);
+    else el.textContent = format(target);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ===== Input handlers =====
+// Quick hour buttons
+document.querySelectorAll('#quickHours .quick-hour-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#quickHours .quick-hour-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.dailyHours = parseFloat(btn.dataset.h);
+    $('dailyHours').value = state.dailyHours;
+    updateAll();
+  });
+});
+
+$('dailyHours').addEventListener('input', e => {
+  const v = parseFloat(e.target.value);
+  if (!isNaN(v) && v >= 0) {
+    state.dailyHours = v;
+    document.querySelectorAll('#quickHours .quick-hour-btn').forEach(b => b.classList.remove('active'));
+    updateAll();
+  }
+});
+
+['age', 'endAge'].forEach(id => {
+  $(id).addEventListener('input', e => {
+    state[id] = parseInt(e.target.value, 10) || 0;
+    updateAll();
+  });
+});
+
+// Wage tags
+document.querySelectorAll('#wageTags .tag-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#wageTags .tag-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (btn.dataset.w === 'custom') {
+      $('customWageWrap').classList.add('show');
+      $('customWage').focus();
+      state.wage = parseInt($('customWage').value, 10) || 0;
+    } else {
+      $('customWageWrap').classList.remove('show');
+      state.wage = parseInt(btn.dataset.w, 10);
+    }
+    updateAll();
+  });
+});
+
+$('customWage').addEventListener('input', e => {
+  state.wage = parseInt(e.target.value, 10) || 0;
+  updateAll();
+});
+
+// Usage sliders
+document.querySelectorAll('#usageList input[type="range"]').forEach(slider => {
+  slider.addEventListener('input', e => {
+    const key = e.target.dataset.key;
+    const val = parseInt(e.target.value, 10);
+    state.usage[key] = val;
+    document.querySelector(`[data-key="${key}-pct"]`).textContent = val + '%';
+    const total = Object.values(state.usage).reduce((s, v) => s + v, 0);
+    $('usageTotal').textContent = total + '%';
+    updateAll();
+  });
+});
+
+// ===== Share =====
+function buildShareText() {
+  const out = $('output');
+  const days = parseInt(out.dataset.lifetimeDays, 10);
+  const months = parseFloat(out.dataset.lifetimeMonths);
+  const years = parseFloat(out.dataset.lifetimeYears);
+  const annualDays = parseInt(out.dataset.annualDays, 10);
+  const hours = parseInt(out.dataset.lifetimeHours, 10);
+  const money = parseInt(out.dataset.moneyLoss, 10);
+  const daily = parseFloat(out.dataset.dailyHours);
+
+  const books = Math.floor(hours / 6).toLocaleString();
+  const trips = Math.floor(hours / 100).toLocaleString();
+
+  const monthsLine = months >= 12 ? `${years}年分` : `${months.toFixed(1)}ヶ月分`;
+
+  return `計算したら人生でスマホを ${days.toLocaleString()}日（${monthsLine}）見続ける計算だった😇
+
+📱 1日${daily}時間 × 残り人生
+📅 年間 ${annualDays}日 もスマホ画面の前
+💰 機会損失: ¥${money.toLocaleString()}
+
+その時間で…
+📚 本 ${books}冊
+✈️ 海外旅行 ${trips}回 行けた
+
+そろそろ意識します。
+
+#スマホ見すぎ #スクリーンタイム #時間術
+
+↓自分でも計算できる無料ツール
+https://example.com/`;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('📋 コピーしました！');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('📋 コピーしました！'); }
+    catch (err) { showToast('コピーに失敗しました'); }
+    document.body.removeChild(ta);
+  }
+}
+
+$('copyBtn').addEventListener('click', () => copyText(buildShareText()));
+
+$('xBtn').addEventListener('click', () => {
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(buildShareText()), '_blank', 'noopener');
+});
+
+// ===== Toast =====
+let toastTimer;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Initial render
+updateAll();
+
+</script>
+
+</body>
+</html>
